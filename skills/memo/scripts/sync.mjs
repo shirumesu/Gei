@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { getMeta, now, setMeta } from "./db.mjs";
 import { exportSnapshots, importSnapshots } from "./snapshot.mjs";
-import { commitAndPull, count, git, hasCommits, isSnapshot, storeDir, storeKind, unfinished, upstream } from "./store.mjs";
+import { commitAndPull, count, git, hasCommits, isSessions, isSnapshot, storeDir, storeKind, unfinished, upstream } from "./store.mjs";
 
 const PATHSPECS = ["context/entries.jsonl", "context/signals.tsv", "projects/*/entries.jsonl", "projects/*/signals.tsv"].map(spec => `:(glob)${spec}`);
 export const ATTEMPTS = 3;
@@ -32,10 +32,11 @@ function restoreSnapshots(dir) {
 }
 
 // Whether a hand-edited file (docs/, AGENTS.md) in the store changed after `since` (ms); no git.
+// Session archives are left out: they change every turn and wait like strength does.
 function filesChangedSince(dir, since, rel = "") {
   for (const item of fs.readdirSync(path.join(dir, rel), { withFileTypes: true })) {
     const child = path.join(rel, item.name);
-    if (child === ".git" || isSnapshot(child)) continue;
+    if (child === ".git" || isSnapshot(child) || isSessions(child)) continue;
     const stat = fs.lstatSync(path.join(dir, child));
     if (stat.mtimeMs > since) return true;
     if (item.isDirectory() && filesChangedSince(dir, since, child)) return true;
@@ -44,7 +45,7 @@ function filesChangedSince(dir, since, rel = "") {
 }
 
 // The end-of-turn rule: sync when content (entries or hand-edited files) changed since the last
-// sync, or when only strength changed and the last sync is more than 30 minutes old.
+// sync, or when only strength or session archives changed and the last sync is more than 30 minutes old.
 export const SIGNALS_DELAY = 30 * 60 * 1000;
 export function syncDue() {
   const synced = getMeta("synced_at");
@@ -52,8 +53,8 @@ export function syncDue() {
   const content = getMeta("content_at");
   if (content !== undefined && content > synced) return true;
   if (filesChangedSince(storeDir(), Date.parse(synced))) return true;
-  const signals = getMeta("signals_at");
-  return signals !== undefined && signals > synced && Date.now() - Date.parse(synced) > SIGNALS_DELAY;
+  if (Date.now() - Date.parse(synced) <= SIGNALS_DELAY) return false;
+  return ["signals_at", "sessions_at"].some(key => { const at = getMeta(key); return at !== undefined && at > synced; });
 }
 
 // Returns what was done, for the caller to show. Throws on failure with what already happened.

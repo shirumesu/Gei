@@ -1,5 +1,52 @@
 # Changelog
 
+## v0.18.0 - 2026-12-04
+
+> [!IMPORTANT]
+> 每个会话用了哪些记忆、写了什么，现在会存进记忆库，并能在一个常驻网页上查看。会话的对话正文默认不推送，只有记忆库 `sessions.json` 里列出的项目才推。网页需要你在 GitHub 和 Cloudflare 上做一次设置，见下面的迁移步骤。
+
+### Memo
+
+- 会话存档：每轮结束时，Stop hook 把当前会话写成记忆库里的一个文件，路径是 `projects/<项目>/sessions/<年-月>/<日期>-<会话>.json`。
+  - 一定包含记忆事件：每次 `brief`、`find` 的查询词、送了哪些条目、哪些被引用、哪些落选，以及本会话的写入。
+  - `sessions.json` 允许的项目还会包含对话：你和代理的文字、每次工具调用一行，疑似密钥打码。写法是 `{"dialogue": ["项目", ...]}`，或 `{"dialogue": "*", "except": ["项目", ...]}`；没有这个文件，就所有项目都不包含对话。
+  - 工具返回的结果和思考过程从不存。子代理结束时不存档。
+  - 存档变化像强弱变化一样处理：距上次同步超过 30 分钟才推送，不会每轮都推。
+- PostToolUse hook 也记录 `put`、`wrong`、`del`：哪个会话对哪一条做了什么。在 shell 里用 `memo` 命令写入时，只要有会话 id 也照样记录，新条目的来源会话由此准确记下。
+- 新增 `memo replay`：用本机记录的查询和引用回放现在的排序，报告第一次查询就把后来用上的条目排进前 3 的比例（目前约 75%）。它同时测量"从换了说法的查询里学到的词"作为兜底能带来多少提升；目前还没有任何一个词在两个以上会话里出现过，所以没有提升。这一版只测量，`find` 不变。
+- 去密钥规则移到 `secrets.mjs`。存档除了条目已用的规则，还会遮住 Authorization 头、URL 里的用户名和密码、`-p密码`、名字带 TOKEN/SECRET/PASSWORD/KEY 的环境变量赋值，以及高熵长串。
+- 数据库升级到第 2 版（新增 `writes` 表），第一次打开时自动完成。
+
+### 网页
+
+- 新增 `ui/`：一个只读网页，托管在 Cloudflare Pages，从 Gei 仓库自动部署。页面里的函数用只读 GitHub token 实时读取私有记忆库，只提供条目快照和会话存档，不提供 `AGENTS.md` 和 `docs/`。每个请求都必须带有效的 Cloudflare Access 凭证：函数自己校验签名、团队和应用，缺任何一项设置都拒绝请求。
+- 页面内容：
+  - 概览：每周的会话数、find 次数、查不到的比例、结果被用上的比例、写入次数；最近的会话；记忆的最近变化。
+  - 会话页：对话和记忆事件按时间穿插显示。
+  - 记忆页：可以筛选的条目列表；单条的字段、强弱，以及它出现过的会话。
+- 这一版没有操作按钮。能写记忆库的 token 也能改 `AGENTS.md`，所以写操作留到以后，届时走单独的仓库。
+
+### 迁移
+
+1. 升级插件。数据库会在第一次打开时自动升级。
+2. 想让哪些项目的对话进存档，就在记忆库根目录写 `sessions.json`。公司代码、内网部署这类工作项目不要包含进去。
+3. 网页的一次性设置：
+   1. GitHub：新建一个 fine-grained token，只选记忆库仓库，权限设为 Contents: Read-only。
+   2. Cloudflare：Workers & Pages → 创建 Pages 项目 → 连接 Git 仓库 `shirumesu/Gei`。生产分支填 `main`，根目录填 `ui`，构建命令留空，输出目录填 `public`。
+   3. 在项目的 Settings → Variables and Secrets 里设置：
+      - `STORE_REPO`：记忆库的 owner/name
+      - `GITHUB_TOKEN`：上面的 token，选 Encrypt
+      - `ACCESS_TEAM_DOMAIN`：`https://<团队>.cloudflareaccess.com`
+      - `ACCESS_AUD`：下一步得到的 AUD 标签
+   4. Access：
+      1. 打开 Settings → General → Enable access policy，再点 Manage 进入对应的 Access 应用。
+      2. 在 Public hostname 里删掉子域名的 `*` 并保存，让它保护 `<项目>.pages.dev`。
+      3. 确认规则只放行你自己的邮箱。
+      4. 回到 Settings 再打开一次 Enable access policy，用来保护预览部署。
+      5. 从应用的 Additional settings 复制 AUD 标签，填进 `ACCESS_AUD`。
+   5. 重新部署一次，让函数拿到这些变量。
+4. Claude Code 默认 30 天后删除会话记录。想保留原始记录，在 `~/.claude/settings.json` 里设置 `cleanupPeriodDays`。
+
 ## v0.17.1 - 2026-11-17
 
 > [!IMPORTANT]

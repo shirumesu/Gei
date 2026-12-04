@@ -15,7 +15,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "^mcp__.*memo__(brief|find)$",
+        "matcher": "^mcp__.*memo__(brief|find|put|wrong|del)$",
         "hooks": [
           {
             "type": "command",

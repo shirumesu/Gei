@@ -2,6 +2,7 @@
 import crypto from "node:crypto";
 import { all, entries, entry, get, history, now, run, saveEntry, saveHistory, setMeta, tx } from "./db.mjs";
 import { strength } from "./rank.mjs";
+import { hasSecret } from "./secrets.mjs";
 
 // Internal limits. `cap` is lowered only by verification scripts; it is not a user setting.
 export const LIMITS = { keys: 6, key: 24, when: 60, do: 300, why: 200, pinDo: 160, pins: 8, cap: 300, similar: 0.5 };
@@ -35,14 +36,6 @@ function newId() {
   }
 }
 
-// Likely secrets: well-known token prefixes, private key headers, and `password=`-style assignments.
-const SECRETS = [
-  /-----BEGIN [A-Z ]*PRIVATE KEY-----/u, /\bAKIA[0-9A-Z]{16}\b/u, /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}/u, /\bgithub_pat_[A-Za-z0-9_]{20,}/u,
-  /\bsk-(?:ant-)?[A-Za-z0-9_-]{20,}/u, /\bxox[abprs]-[A-Za-z0-9-]{10,}/u, /\bAIza[0-9A-Za-z_-]{35}\b/u, /\bglpat-[A-Za-z0-9_-]{20,}/u,
-  /\bnpm_[A-Za-z0-9]{36}\b/u, /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/u,
-  /\b(?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|client[_-]?secret)\s*[=:]\s*\S{4,}/iu,
-];
-
 function validate(fields) {
   const { keys, when, do: action, why } = fields;
   if (!keys.length) throw new Error("--keys needs at least one key.");
@@ -54,7 +47,7 @@ function validate(fields) {
     if (value.length > limit) throw new Error(`${name} is ${value.length} characters; at most ${limit}. Shorten it, or put a long document under <scope>/docs/ and save a pointer entry.`);
   }
   for (const [name, value] of [["--keys", keys.join(",")], ["--when", when], ["--do", action], ["--why", why]]) {
-    if (value !== null && SECRETS.some(pattern => pattern.test(value))) throw new Error(`${name} looks like it contains a secret. Secrets never go into memory.`);
+    if (value !== null && hasSecret(value)) throw new Error(`${name} looks like it contains a secret. Secrets never go into memory.`);
   }
 }
 
@@ -260,6 +253,26 @@ export function cite(session, message) {
     if (fresh.length || lost.length) signalsChanged();
     return { used: fresh, lost };
   });
+}
+
+// A put, wrong or del result names the entry and what happened to it; a refusal or a no-op
+// ("already deleted") names nothing and records nothing. A new entry also gets the session as source.
+const WRITE_RESULTS = {
+  put: [[/^Saved \[m:([a-z0-9]{5})\]/u, "put"], [/^Replaced \[m:([a-z0-9]{5})\]/u, "replace"]],
+  wrong: [[/^\[m:([a-z0-9]{5})\] (?:is now level 0|was already at level 0 and is now deleted)/u, "wrong"]],
+  del: [[/^Deleted \[m:([a-z0-9]{5})\]/u, "delete"]],
+};
+export function recordWrite({ session, project, tool, text }) {
+  const rules = WRITE_RESULTS[tool];
+  if (!rules) throw new Error(`recordWrite got tool ${tool}; expected put, wrong or del.`);
+  for (const [pattern, action] of rules) {
+    const id = pattern.exec(text)?.[1];
+    if (!id) continue;
+    run("INSERT INTO writes (session_id, project, entry_id, action, at) VALUES (?, ?, ?, ?, ?)", session, projectScope(project), id, action, now());
+    if (action === "put") run("UPDATE entries SET src = ? WHERE id = ? AND src IS NULL", session, id);
+    return action;
+  }
+  return null;
 }
 
 // Entries created during this session without a session id (no CLAUDE_CODE_SESSION_ID, as under Codex).

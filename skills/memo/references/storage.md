@@ -8,14 +8,19 @@
   projects/<project>/entries.jsonl       snapshot of a project's entries (content), one line per entry, sorted by id
   projects/<project>/signals.tsv         snapshot of their strength (level, uses, losses, shadow, ...)
   projects/<project>/docs/               long documents, written with file tools
+  projects/<project>/sessions/<YYYY-MM>/<date>-<session>.json
+                                         one archive per session, rewritten at the end of every turn
   context/entries.jsonl, signals.tsv     the shared scope, seen from every project
   context/docs/
+  sessions.json                          which projects' archives include the conversation
   AGENTS.md                              the user's standing instructions; Gei does not inject it
 ```
 
 The database is the source; the snapshots are generated from it and exist only to carry entries between machines. Never edit them: every sync puts them back as committed and then regenerates them. `memo` needs Node 22.13 or later (`node:sqlite`).
 
 An entry has an id (five lowercase letters or digits), a scope, 1 to 6 keys, `when`, `do`, an optional `why` and `group`, an origin (user or agent, fixed at creation), a pin flag, and a state: active, deleted (kept so it can be restored and so another machine cannot bring it back), or shadow (evicted, still found by `find`). Strength is four integers: level 0 to 3 (user entries start at 2, agent entries at 1), uses (sessions that cited it), losses, and the time of the last change.
+
+A session archive always holds the session's memory events: each `brief` and `find` with its query, the entries it showed, which of them the session cited and which lost, and every `put`, `wrong` and `del`. For projects that `sessions.json` names (`{"dialogue": ["project", ...]}`, or `{"dialogue": "*", "except": ["project", ...]}`; no file means none) it also holds the conversation: the user's and the agent's text and one line per tool call, with likely secrets masked; tool results and thinking are never stored. The memo web page (`ui/` in the Gei repository, hosted on Cloudflare Pages behind Cloudflare Access with a read-only token) reads these archives and the snapshots. Never write the archives by hand.
 
 `~/.claude/CLAUDE.md` is the single line `@~/.agents/geispec/AGENTS.md`, and `~/.codex/AGENTS.md` is a symbolic link to it (a copy on Windows, refreshed by every sync).
 
@@ -36,8 +41,8 @@ No unpushed commit ever contains snapshot files, so a rebase never conflicts on 
 The hooks never hand the agent an entry or a tool manual; entries reach it only as results of the memo tools, which the user sees, and how to use each tool is in its description.
 
 - **SessionStart** syncs, records the session's project, and injects two lines: what memory is, call `brief` first and `find` before each task, never touch the store's files. Under Codex it also points `~/.agents/gei-state/codex-plugin-root` at the installed plugin.
-- **PostToolUse** on `brief` and `find` records which entries the result showed (the lines that start with `[m:<id>]`, in order), so citations can count. The MCP server cannot do this itself: it outlives `/clear`, which starts a new session id, and a tool call carries no session id.
-- **Stop** and **SubagentStop** count `[m:<id>]` citations in the final message and update strength, then sync when entries or hand-edited files changed, or when only strength changed and the last sync is more than 30 minutes old.
+- **PostToolUse** on `brief` and `find` records which entries the result showed (the lines that start with `[m:<id>]`, in order), so citations can count; on `put`, `wrong` and `del` it records which entry the session changed and how. The MCP server cannot do this itself: it outlives `/clear`, which starts a new session id, and a tool call carries no session id.
+- **Stop** and **SubagentStop** count `[m:<id>]` citations in the final message and update strength. Stop also rewrites the session's archive from its transcript. Then they sync when entries or hand-edited files changed, or when only strength or archives changed and the last sync is more than 30 minutes old.
 
 ## Strength
 
@@ -60,6 +65,7 @@ The shell command has all of them and the maintenance ones: `memo <command>` in 
 - `del`, `restore`, `pin`, `unpin`, `wrong`, `mv <id> --shared`, `show <id>`.
 - `review`: the maintenance lists for `/gei:memo tidy`.
 - `log [--session <id>]`: what a session was shown (`start` for `brief`, `find`; `prime` in sessions before the tools) and what it cited or lost.
+- `replay`: replays this machine's logged lookups against the current ranking. For each entry a session cited after a `find` delivered it, the first query of its rephrasing chain is ranked again among the entries that existed then; it reports how often that puts the entry in the top three, and how a fallback on words learned from rephrasings would score. Use it before and after a ranking change.
 - `sync`: what the hooks do, on demand.
 - `setup [<repository-url>] [--yes]`: clone the repository (or create a local one), point `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` at the store's `AGENTS.md`, register the memo MCP server in `~/.codex/config.toml`, and update `~/.claude/settings.json`: allow `mcp__plugin_gei_memo__*`, `Bash(memo *)` and `Read(~/.agents/geispec/**/docs/**)`, remove the older whole-store Read and Edit rules and additional directory, and set `autoMemoryEnabled: false`. Each change is shown and confirmed. Codex in `workspace-write` mode needs the store and `~/.agents/gei-state` under `[sandbox_workspace_write] writable_roots`.
 

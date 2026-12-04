@@ -17,6 +17,15 @@ const { DatabaseSync } = await import("node:sqlite");
 export const dbFile = () => path.join(stateDir(), "memo.db");
 export const now = () => new Date().toISOString();
 
+// Version 2 adds `writes`: which session saved, revised, marked or deleted which entry, recorded
+// from the memo tools' results (the MCP server itself does not know the session).
+const VERSION = 2;
+const WRITES = `CREATE TABLE IF NOT EXISTS writes (
+  session_id TEXT NOT NULL, project TEXT NOT NULL, entry_id TEXT NOT NULL,
+  action TEXT NOT NULL CHECK (action IN ('put', 'replace', 'wrong', 'delete')), at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS writes_session ON writes (session_id);`;
+
 // Content fields (entries.jsonl) and strength fields (signals.tsv) are merged separately on sync;
 // `revived` is local bookkeeping for `memo review`. `state` is active or deleted (content);
 // `shadow` is the eviction flag (strength), so a delete on one machine never comes back from
@@ -45,7 +54,8 @@ CREATE TABLE IF NOT EXISTS deliveries (
 CREATE INDEX IF NOT EXISTS deliveries_session ON deliveries (session_id, entry_id);
 CREATE TABLE IF NOT EXISTS sessions (session_id TEXT PRIMARY KEY, project TEXT NOT NULL, started_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-PRAGMA user_version = 1;
+${WRITES}
+PRAGMA user_version = ${VERSION};
 `;
 
 let handle = null;
@@ -71,6 +81,7 @@ export function db() {
   if (!fs.existsSync(dbFile())) create(dbFile());
   handle = new DatabaseSync(dbFile());
   handle.exec("PRAGMA busy_timeout = 10000;");
+  if (handle.prepare("PRAGMA user_version").get().user_version < VERSION) handle.exec(`${WRITES}\nPRAGMA user_version = ${VERSION};`);
   return handle;
 }
 

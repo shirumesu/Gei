@@ -11,6 +11,8 @@ export const stateDir = () => path.join(os.homedir(), ".agents", "gei-state");
 
 // The generated snapshot files, by path relative to the store.
 export const isSnapshot = rel => /^(context|projects\/[^/]+)\/(entries\.jsonl|signals\.tsv)$/u.test(rel.split(path.sep).join("/"));
+// A project's session archive directory (see archive.mjs).
+export const isSessions = rel => /^projects\/[^/]+\/sessions$/u.test(rel.split(path.sep).join("/"));
 
 export function git(args, { cwd = storeDir(), timeout = 20000 } = {}) {
   try {
