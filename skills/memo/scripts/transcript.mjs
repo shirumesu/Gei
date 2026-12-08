@@ -1,10 +1,12 @@
 // Reads a Claude Code or Codex session transcript (JSONL) into the turns a person would recognize:
-// what the user typed, what the agent said, and one line per tool call. Tool results, thinking,
-// subagent and injected messages are left out. Both formats are internal to their tools, so a
-// transcript that yields no user turn while the agent spoke is an error, not an empty session.
+// what the user typed, what the agent said, and one line per tool call; and its token usage (see
+// usage.mjs). Tool results, thinking, subagent and injected messages are left out of the turns.
+// Both formats are internal to their tools, so a transcript that yields no user turn while the
+// agent spoke is an error, not an empty session.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { claudeUsage, codexUsage, summarize } from "./usage.mjs";
 
 const SUMMARY_FIELDS = ["command", "file_path", "skill", "notebook_path", "path", "pattern", "query", "url", "description", "words", "id", "prompt"];
 const clip = (text, limit) => text.length > limit ? `${text.slice(0, limit)}…` : text;
@@ -89,15 +91,27 @@ function readCodex(records) {
   return { agent: "codex", cwd, turns };
 }
 
-export function readTranscript(file) {
-  const records = lines(file);
+// Claude Code keeps each subagent's transcript in <session>/subagents/agent-<id>.jsonl.
+function subagentRecords(file) {
+  const dir = path.join(file.replace(/\.jsonl$/u, ""), "subagents");
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir).filter(name => name.endsWith(".jsonl")).sort().flatMap(name => lines(path.join(dir, name)));
+}
+
+// A resumed or forked Claude Code session's transcript starts with a copy of the earlier session's
+// records, which keep that session's id; they belong to the earlier session's archive, and counting
+// them here would show its turns and tokens twice. Records without a session id stay.
+export function readTranscript(file, session) {
+  const records = lines(file).filter(record => record.sessionId === undefined || record.sessionId === session);
   const codex = records.some(record => record.type === "session_meta" || record.type === "event_msg");
   const result = codex ? readCodex(records) : readClaude(records);
   const spoke = result.turns.some(turn => turn.role === "assistant");
   if (spoke && !result.turns.some(turn => turn.role === "user")) {
     throw new Error(`Found no user message in ${file}; the ${result.agent} transcript format may have changed.`);
   }
-  return result;
+  const prompts = result.turns.filter(turn => turn.role === "user").map(turn => turn.at);
+  const usage = summarize(codex ? codexUsage(records) : claudeUsage(records, subagentRecords(file)), prompts);
+  return { ...result, usage };
 }
 
 // Codex names its rollout files after the session; used when a hook gives no transcript path.

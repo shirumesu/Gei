@@ -84,8 +84,22 @@ function parentProject(start, known, roots) {
   return null;
 }
 
+// Claude desktop runs a chat that has no folder in a new scratch workspace,
+// <app data>/Claude/scratch-workspaces/<id>/<id>/scratch-<date>-<hex>, which no later chat opens
+// again. Named after its own directory, every such chat would be a project of its own; they all
+// share one project instead, rooted at the scratch-workspaces directory. Emptiness is no test:
+// a new project also starts in an empty folder, and a scratch folder fills up as the agent works.
+export const SCRATCH = "scratch";
+const SCRATCH_ROOT = /^(.*[\\/]Claude[\\/]scratch-workspaces)(?:[\\/]|$)/u;
+
 export function resolveProject(startDir) {
   const repository = resolveRepository(startDir);
+  const scratchRoot = SCRATCH_ROOT.exec(repository.projectRoot)?.[1];
+  if (scratchRoot) {
+    const exists = knownProjects().has(SCRATCH);
+    if (exists) rememberRoot(SCRATCH, scratchRoot);
+    return { ...repository, projectId: SCRATCH, parent: null, exists };
+  }
   const known = knownProjects();
   const ownId = projectName(path.basename(repository.projectRoot));
   const parent = known.has(ownId) ? null : parentProject(repository.projectRoot, known, readRoots());

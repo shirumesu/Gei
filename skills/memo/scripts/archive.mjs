@@ -1,6 +1,7 @@
 // The session archive: one JSON file per session in the store, rewritten at the end of every
 // turn, for the web page and for looking back. It always holds the session's memory events (what
-// brief and find showed, what was cited or lost, what was written). The conversation itself (the
+// brief and find showed, what was cited or lost, what was written) and its token usage (counts
+// only, see usage.mjs). The conversation itself (the
 // user's and the agent's text, one line per tool call, secrets masked) is added only for projects
 // listed in the store's sessions.json, so work that must not leave the machine stays out of git.
 import fs from "node:fs";
@@ -46,7 +47,7 @@ export const sessionFile = (dir, project, started, session) =>
 
 // Builds and writes one session's file; returns its path when the content changed, else null.
 export function archive({ session, project, transcript, dir = storeDir() }) {
-  const { agent, cwd, turns } = readTranscript(transcript);
+  const { agent, cwd, turns, usage } = readTranscript(transcript, session);
   const memory = memoryEvents(session);
   const changes = writes(session);
   const started = get("SELECT started_at FROM sessions WHERE session_id = ?", session)?.started_at
@@ -56,8 +57,8 @@ export function archive({ session, project, transcript, dir = storeDir() }) {
   const updated = [turns.at(-1)?.at, memory.at(-1)?.at, changes.at(-1)?.at].filter(Boolean).sort().at(-1) || started;
   const count = role => turns.filter(turn => turn.role === role).length;
   const record = {
-    v: 1, session, project, agent, host: os.hostname(), started, updated, dialogue,
-    counts: { user: count("user"), assistant: count("assistant"), tool: count("tool") },
+    v: 2, session, project, agent, host: os.hostname(), started, updated, dialogue,
+    counts: { user: count("user"), assistant: count("assistant"), tool: count("tool") }, usage,
     ...(dialogue ? { cwd, turns: turns.map(turn => ({ ...turn, text: redact(turn.text) })) } : {}),
     memory, writes: changes,
   };
