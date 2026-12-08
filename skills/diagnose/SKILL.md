@@ -12,6 +12,8 @@ A fix applied before the cause is known moves the bug instead of removing it. Ea
 Before forming a theory, get one command that reproduces the user's exact symptom. Run it and show the invocation and its output, with secrets redacted. Look for, roughly in this order: an existing check that already fails; a CLI call with a fixture input; a request against the running service; a headless-browser script; a throwaway script that calls the failing path directly; a replay of a captured payload; a loop over many inputs; `git bisect run` between a known-good and a bad state.
 
 - It must fail on this bug: the user's symptom, not a nearby failure, and not merely "runs without error".
+- It must tell right from wrong: check the expected value or behavior, so a patch that only hides the symptom (catching the error, special-casing the input, loosening the check) still fails it.
+- Trust the failure only after it fails on the untouched code for the reported reason: the user's error text or wrong value, not a setup mistake.
 - Make it fast and repeatable: narrow the scope, pin time and random seeds. For an intermittent bug, raise the failure rate with loops, parallel runs, or stress until runs can be compared.
 - Keep it out of the project's test suite: an inline command or a script in a temporary directory. Do not add or rewrite tests unless the user asks; agent-written tests tend to restate the implementation and catch nothing.
 - When you cannot build one, stop. Say what you tried and ask for what is missing: access to the environment, a redacted log or capture, or permission for temporary instrumentation. When only the user's machine reproduces it, give them one read-only command that prints the environment and the disputed state, to run and paste back.
@@ -22,14 +24,14 @@ Then shrink the reproduction while it still fails, until every remaining input i
 
 Write down two to four plausible causes, each with the result it predicts ("if X, then changing Y makes the command pass"). Test them one variable at a time, cheapest distinguishing probe first. Each temporary log answers one yes/no question and carries a unique tag such as `[DBG-a4f2]`.
 
-Do not edit product code until you can write:
+Do not edit product code until you can write the chain from trigger to symptom:
 
-> Root cause: <file:line, function, or condition> because <evidence from a probe>.
+> Root cause: <input or condition> → <file:line where the run first departs from the intended behavior> → <the user's symptom>, because <evidence from a probe>.
 
-The cause must explain every observed symptom, including ones the reporter calls unrelated. When a probe contradicts a hypothesis, drop it; do not keep it because the code looks suspicious.
+A location is not a cause: say why the code there goes wrong for this input. When a nearby input passes, run both and find the first point where their values or paths diverge. The cause must explain every observed symptom, including ones the reporter calls unrelated. When a probe contradicts a hypothesis, drop it; do not keep it because the code looks suspicious.
 
 - Regression from a known-good version: read `git diff <good>..HEAD` on the suspect paths first, and bisect when that is not enough. Do not stash, reset, or check out over the user's uncommitted work; use a temporary worktree.
-- Slowness: measure a baseline before changing anything, and report before and after numbers.
+- Slowness: measure before changing anything, on the user's workload or one of the same size. Name the limiter (a call, lock, query, I/O or allocation) from a profile or timings, not from reading code. Compare at least five alternating before and after runs, and check that both did the same work (error counts, rows, bytes, cache hits), so a run that skipped work cannot pass as faster. Report the numbers with their spread; when the ranges overlap, the result is inconclusive.
 - Toolchain, OS, network, or service symptoms: measure that lower layer directly before blaming the application.
 
 ## 3. Fix and Prove
@@ -62,7 +64,7 @@ Name the mistake's signature (the call, pattern, missing guard, or input boundar
 Investigation requests ("why", "investigate", "看看") end at the root cause with evidence; fix only when asked. Remove tagged logs (search for the tag) and throwaway scripts, then report:
 
 ```text
-Root cause:  <cause, file:line>
+Root cause:  <trigger> → <file:line> → <symptom>, because <evidence>
 Fix:         <change, file:line>
 Proof:       <command>: failed before, passes after
 Elsewhere:   <N matches checked: fixed / listed / none>

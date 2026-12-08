@@ -2,8 +2,8 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "sumistack",
   "displayName": "Sumistack",
-  "version": "0.19.0",
-  "description": "Memory as a table of short entries kept outside the repo, looked up and written through MCP tools and shared across machines and agents through git, pre-commitment evaluation of proposals and designs, root-cause debugging, and request-fidelity review.",
+  "version": "0.20.0",
+  "description": "Memory as a table of short entries kept outside the repo, looked up and written through MCP tools and shared across machines and agents through git, pre-commitment evaluation of proposals and designs, root-cause debugging, request-fidelity review, and history-backed answers to why code is the way it is.",
   "author": {
     "name": "shirumesu",
     "url": "https://github.com/shirumesu"
@@ -22,8 +22,8 @@
   "mcpServers": "./codex.mcp.json",
   "interface": {
     "displayName": "Sumistack",
-    "shortDescription": "Project knowledge, proposal evaluation, debugging, and request review for coding agents.",
-    "longDescription": "Memory as a table of short entries kept outside the repo, looked up and written through MCP tools and shared across machines and agents through git, pre-commitment evaluation of proposals and designs, root-cause debugging, and request-fidelity review.",
+    "shortDescription": "Project knowledge, proposal evaluation, debugging, request review, and code history for coding agents.",
+    "longDescription": "Memory as a table of short entries kept outside the repo, looked up and written through MCP tools and shared across machines and agents through git, pre-commitment evaluation of proposals and designs, root-cause debugging, request-fidelity review, and history-backed answers to why code is the way it is.",
     "developerName": "shirumesu",
     "category": "Productivity",
     "capabilities": [

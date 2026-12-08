@@ -16,7 +16,7 @@ const HELP = `Usage: memo <command>   (the same as sumistack memo <command>)
   wrong <id>              The entry is wrong: level 0; marking it again deletes it.
   mv <id> --shared        Move an entry to the shared scope.
   show <id>               Every field, its strength and its revision history.
-  review                  Entries worth a look: never used, weak, wrong, duplicates, failed searches.
+  review                  Entries worth a look: never used, weak, wrong, duplicates, most used, failed searches.
   log [--session <id>]    What a session was given and what it cited (default: this or the latest session).
   replay                  Replay this machine's logged lookups against the current ranking: how often the
                           first query found the entry that was used.

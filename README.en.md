@@ -79,7 +79,8 @@ This gives you only the Skills, not the Hooks, the memo tools or the `memo` comm
 | consider | Before you start, judge whether it is worth doing, how to do it, and what the choice locks in |
 | memo | Keep what the code cannot tell as a table of short entries: your preferences and corrections, and pitfalls that will recur. Stored in a local database and synced across machines and agents through a git repository; agents look entries up and save them with the plugin's memo tools, and you see every call and its result |
 | diagnose | Get a command that reproduces the problem, find the root cause, then fix it |
-| inspect | Review the change against the original request with a subagent in a fresh context. Invoke it manually |
+| inspect | Review the change against the original request with a subagent in a fresh context. Runs when you ask, and the agent runs it once before reporting done when the request has several explicit requirements or comes from a written spec, issue or plan |
+| why | Find out why code is the way it is from commits, pull requests, issues and memory, with citations, keeping the record apart from inference and checking whether the original reason still holds |
 | deslop | Strip the AI-generated look from a product that already has a design language: audit each screen for bold small text, meaningless color, sparkle icons, repeated status, and off-grid spacing; you pick item by item, and only the picks are applied and written back to the design docs |
 
 ### memo tools

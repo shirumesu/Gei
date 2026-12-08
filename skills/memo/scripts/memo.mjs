@@ -5,7 +5,7 @@ import { strength } from "./rank.mjs";
 import { hasSecret } from "./secrets.mjs";
 
 // Internal limits. `cap` is lowered only by verification scripts; it is not a user setting.
-export const LIMITS = { keys: 6, key: 24, when: 60, do: 300, why: 200, pinDo: 160, pins: 8, cap: 300, similar: 0.5 };
+export const LIMITS = { keys: 6, key: 24, when: 60, do: 300, why: 200, pinDo: 160, pins: 8, cap: 300, similar: 0.5, often: 3 };
 
 export const projectScope = project => `projects/${project.projectId}`;
 export const scopesOf = project => [projectScope(project), "context"];
@@ -308,6 +308,9 @@ export function review(project) {
     ...list("Pinned or said by the user, never used", live.filter(item => (item.pin || item.origin === "u") && item.uses === 0).sort(byAge)),
     ...list("Possible duplicates", duplicates, ([a, b]) => `  [m:${a.id}] and [m:${b.id}] (${a.keys.filter(key => b.keys.includes(key)).join(", ")}): ${a.do.slice(0, 50)} | ${b.do.slice(0, 50)}`),
     ...list("Brought back from shadow", live.filter(item => item.revived > 0).sort((a, b) => b.revived - a.revived)),
+    ...list(`Used ${LIMITS.often} or more times (candidates for an enforcing check)`,
+      live.filter(item => item.uses >= LIMITS.often).sort((a, b) => b.uses - a.uses || a.id.localeCompare(b.id)),
+      item => `  [m:${item.id}] uses ${item.uses} ${item.keys.join(", ")}: ${item.do.slice(0, 90)}`),
     ...list(`User entries over the ${LIMITS.cap}-entry cap (never shadowed automatically)`, capped),
     ...list("Searches that found nothing more than once", misses, row => `  "${row.query}" x${row.n}`),
   ];

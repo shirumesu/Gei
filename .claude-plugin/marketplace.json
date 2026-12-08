@@ -4,12 +4,12 @@
     "name": "shirumesu",
     "url": "https://github.com/shirumesu"
   },
-  "description": "Sumistack：放在项目外、只记真正有用内容的简短记忆，动手前的方案评估，先复现再定位的调试，以及对照需求的审查。",
+  "description": "Sumistack：放在项目外、只记真正有用内容的简短记忆，动手前的方案评估，先复现再定位的调试，对照需求的审查，以及从历史里查清代码为什么这样写。",
   "plugins": [
     {
       "name": "sumistack",
       "source": "./",
-      "description": "Sumistack：放在项目外、只记真正有用内容的简短记忆，动手前的方案评估，先复现再定位的调试，以及对照需求的审查。",
+      "description": "Sumistack：放在项目外、只记真正有用内容的简短记忆，动手前的方案评估，先复现再定位的调试，对照需求的审查，以及从历史里查清代码为什么这样写。",
       "category": "productivity",
       "policy": {
         "installation": "AVAILABLE",

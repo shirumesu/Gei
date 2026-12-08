@@ -53,9 +53,10 @@ When you act on an entry, cite it in the reply as `[m:<id>]`. Cited entries rise
 
 Run only when the user asks (`/sumistack:memo tidy`).
 
-1. Run `memo review`. It lists entries never used, at level 0, deleted after `wrong`, pinned or said by the user but never used, possible duplicates, entries brought back from shadow, and searches that found nothing more than once. `show` gives the full entry and its history.
+1. Run `memo review`. It lists entries never used, at level 0, deleted after `wrong`, pinned or said by the user but never used, possible duplicates, entries brought back from shadow, entries used often, and searches that found nothing more than once. `show` gives the full entry and its history.
 2. Propose changes one line each: delete, merge two duplicates into one (`put` with `replace` on one, `del` the other), sharpen keys or `when`, move to the shared scope, unpin, or add an entry for words that keep finding nothing.
-3. Apply only the ones the user accepts, with the tools and `memo` commands, then run `memo sync`.
+3. For each entry used often whose mistake a machine could catch, propose the check that makes it impossible instead: a type, a lint rule whose message names the fix, a hook, or a script, in the project the entry belongs to (a hook for a shared entry). An entry that needs judgment stays an entry.
+4. Apply only the ones the user accepts, with the tools and `memo` commands. For a check, show it failing on the old mistake, then delete the entry. Run `memo sync`.
 
 ## Finish
 
