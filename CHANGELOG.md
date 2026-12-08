@@ -1,5 +1,29 @@
 # Changelog
 
+## v0.18.1 - 2026-12-08
+
+> [!IMPORTANT]
+> 记忆网页改为部署成一个 Cloudflare Worker：用 wrangler 部署，Access 在 Worker 的设置里直接开启。v0.18.0 里按 Pages 写的网页设置步骤作废，改按下面的迁移步骤。
+
+### 网页
+
+- `ui/` 改为一个 Worker：`public/` 是静态资源，只有 `/api/*` 运行 `worker.js`。原来的 Pages Function 移到 `worker.js`，校验 Access 凭证、只读访问记忆库的逻辑不变；API 只接受 GET。
+- 新增 `ui/wrangler.jsonc`：Worker 名为 `gei-memo`，关闭预览网址。四项设置都用 `wrangler secret put` 写入，重新部署不会覆盖它们。
+- 改的原因：Cloudflare 现在默认给新项目建 Worker；Pages 自带的 Access 只保护预览部署，保护主域名要手动改 Access 应用，Worker 则可以在设置里直接保护全部流量。
+- Worker 仍自己校验 Access 凭证：带静态资源的 Worker 拿不到 `ctx.access`；而且万一 Access 被关掉，API 会拒绝请求，不会公开记忆库。
+
+### 迁移
+
+1. GitHub：新建一个 fine-grained token，只选记忆库仓库，权限设为 Contents: Read-only。
+2. 在 Gei 仓库的 `ui/` 目录运行 `npx wrangler login`（已登录可跳过）和 `npx wrangler deploy`。
+3. Cloudflare 控制台：Workers & Pages → `gei-memo` → Access → Protect this Worker behind Access，范围选 All traffic，登录规则选 Cloudflare account（只有你账号的成员）。还没开通 Zero Trust 的，会先让你起团队名、选 Free 计划。
+4. 在 `ui/` 目录用 `npx wrangler secret put <名字>` 写入：
+   - `STORE_REPO`：记忆库的 owner/name
+   - `GITHUB_TOKEN`：第 1 步的 token
+   - `ACCESS_TEAM_DOMAIN`：`https://<团队名>.cloudflareaccess.com`
+   - `ACCESS_AUD`：Access 应用的 AUD 标签。未登录时打开网页会跳到 Access 登录页，那个地址里 `kid=` 后面的一串就是它；也可以在 Zero Trust → Access controls → Applications → 这个应用 → Additional settings 里复制。
+5. 按 v0.18.0 建过 Pages 项目的，可以删掉它。
+
 ## v0.18.0 - 2026-12-04
 
 > [!IMPORTANT]

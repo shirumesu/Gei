@@ -1,12 +1,17 @@
-// Cloudflare Pages Function behind the memo page: reads the private memory store from GitHub with
-// a read-only token and serves only the files the page needs. Every request must carry a valid
-// Cloudflare Access token for this application; without the settings below it serves nothing.
+// The Worker behind the memo page's /api/*: reads the private memory store from GitHub with a
+// read-only token and serves only the files the page needs. Every request must carry a valid
+// Cloudflare Access token for this Worker's Access application; without the settings below it
+// serves nothing. The page itself (public/) is static assets that hold no data.
 //
-// Settings (Pages project > Settings > Variables and Secrets):
+// The Access token is checked here although Access already sits in front of the Worker: if Access
+// is ever turned off, the API refuses instead of serving the store to anyone. ctx.access cannot do
+// this check, since a Worker with static assets never receives it.
+//
+// Settings, each set with `wrangler secret put <name>` so that a deploy keeps them:
 //   STORE_REPO          owner/name of the private memory repository
-//   GITHUB_TOKEN        secret: fine-grained token for that repository only, Contents: read-only
+//   GITHUB_TOKEN        fine-grained token for that repository only, Contents: read-only
 //   ACCESS_TEAM_DOMAIN  https://<team>.cloudflareaccess.com
-//   ACCESS_AUD          the Access application's AUD tag
+//   ACCESS_AUD          the AUD tag of the Access application that protects this Worker
 
 const ALLOWED = [
   /^(context|projects\/[^/]+)\/(entries\.jsonl|signals\.tsv)$/u,
@@ -19,7 +24,7 @@ class Failure extends Error {
 
 function settings(env) {
   const missing = ["STORE_REPO", "GITHUB_TOKEN", "ACCESS_TEAM_DOMAIN", "ACCESS_AUD"].filter(name => !env[name]);
-  if (missing.length) throw new Failure(500, `The Pages project is missing ${missing.join(", ")}.`);
+  if (missing.length) throw new Failure(500, `The Worker is missing ${missing.join(", ")}; set each with wrangler secret put.`);
   if (!/^[\w.-]+\/[\w.-]+$/u.test(env.STORE_REPO)) throw new Failure(500, "STORE_REPO must be owner/name.");
   return { repo: env.STORE_REPO, token: env.GITHUB_TOKEN, team: env.ACCESS_TEAM_DOMAIN.replace(/\/+$/u, ""), aud: env.ACCESS_AUD };
 }
@@ -80,9 +85,10 @@ async function file(url, config) {
   return (await github(`/repos/${config.repo}/contents/${encoded}?ref=${ref}`, config, "application/vnd.github.raw+json")).text();
 }
 
-export async function onRequestGet({ request, env }) {
+async function handle(request, env) {
   const url = new URL(request.url);
   try {
+    if (request.method !== "GET") throw new Failure(405, `The API answers only GET, not ${request.method}.`);
     const config = settings(env);
     await verifyAccess(request, config);
     if (url.pathname === "/api/tree") {
@@ -98,3 +104,5 @@ export async function onRequestGet({ request, env }) {
     return new Response(JSON.stringify({ error: error.message }), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
   }
 }
+
+export default { fetch: handle };

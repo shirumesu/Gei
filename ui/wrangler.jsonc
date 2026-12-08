@@ -1,0 +1,13 @@
+// The memo page as one Worker: public/ is served as static assets, and only /api/* runs worker.js.
+// Deploy from this folder with `npx wrangler deploy`; set the four settings listed in worker.js
+// with `npx wrangler secret put`, then turn on Access for the Worker in the dashboard
+// (Workers & Pages > gei-memo > Access > Protect this Worker behind Access > All traffic).
+{
+  "name": "gei-memo",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "public", "run_worker_first": ["/api/*"] },
+  "workers_dev": true,
+  // Preview URLs would be one more address to protect, and the page has no use for them.
+  "preview_urls": false
+}
