@@ -1,21 +1,21 @@
 <div align="center">
 
-<img src="assets/icon.png" alt="Gei" width="160">
+<img src="assets/icon.png" alt="Sumistack" width="160">
 
-<h3>Gei ~ 芸</h3>
+<h3>Sumistack ~ 墨</h3>
 
 <p><sub>给 Codex 和 Claude Code 用的小型 Skills，加上放在项目外面的知识库</sub></p>
 
 <p>
-  <a href="https://github.com/shirumesu/Gei/releases"><img alt="版本" src="https://img.shields.io/github/v/release/shirumesu/Gei?label=%E7%89%88%E6%9C%AC&color=22B388"></a>
+  <a href="https://github.com/shirumesu/sumistack/releases"><img alt="版本" src="https://img.shields.io/github/v/release/shirumesu/sumistack?label=%E7%89%88%E6%9C%AC&color=22B388"></a>
   <img alt="宿主" src="https://img.shields.io/badge/%E5%AE%BF%E4%B8%BB-Codex%20%7C%20Claude%20Code-0F5C46">
-  <a href="LICENSE"><img alt="许可证" src="https://img.shields.io/github/license/shirumesu/Gei?label=%E8%AE%B8%E5%8F%AF%E8%AF%81&color=0F5C46"></a>
+  <a href="LICENSE"><img alt="许可证" src="https://img.shields.io/github/license/shirumesu/sumistack?label=%E8%AE%B8%E5%8F%AF%E8%AF%81&color=0F5C46"></a>
 </p>
 
 <h4>
   <a href="#安装">安装</a> &nbsp;｜&nbsp;
   <a href="#组成">组成</a> &nbsp;｜&nbsp;
-  <a href="https://github.com/shirumesu/Gei/issues">反馈问题</a>
+  <a href="https://github.com/shirumesu/sumistack/issues">反馈问题</a>
 </h4>
 
 [English](README.en.md) | 简体中文
@@ -29,7 +29,7 @@
 把这句话发给你的 Agent：
 
 ```text
-Fetch and follow instructions from https://raw.githubusercontent.com/shirumesu/gei/refs/heads/main/docs/install.md
+Fetch and follow instructions from https://raw.githubusercontent.com/shirumesu/sumistack/refs/heads/main/docs/install.md
 ```
 
 ### 免费安装
@@ -38,10 +38,10 @@ Fetch and follow instructions from https://raw.githubusercontent.com/shirumesu/g
 <summary><b>Codex</b></summary>
 
 ```shell
-codex plugin marketplace add https://github.com/shirumesu/gei.git
+codex plugin marketplace add https://github.com/shirumesu/sumistack.git
 ```
 
-然后在 Codex 的插件管理里启用 `gei`，重启后新开会话生效。
+然后在 Codex 的插件管理里启用 `sumistack`，重启后新开会话生效。
 
 </details>
 
@@ -49,8 +49,8 @@ codex plugin marketplace add https://github.com/shirumesu/gei.git
 <summary><b>Claude Code</b></summary>
 
 ```shell
-/plugin marketplace add shirumesu/gei
-/plugin install gei@gei
+/plugin marketplace add shirumesu/sumistack
+/plugin install sumistack@sumistack
 ```
 
 </details>
@@ -58,10 +58,10 @@ codex plugin marketplace add https://github.com/shirumesu/gei.git
 <details>
 <summary><b>其他支持 Skills 的工具</b></summary>
 
-下载 [Gei-skills.zip](https://github.com/shirumesu/gei/releases/latest/download/Gei-skills.zip)，解压到工具读取 Skills 的目录；或者直接 clone，之后用 `git pull` 更新：
+下载 [sumistack-skills.zip](https://github.com/shirumesu/sumistack/releases/latest/download/sumistack-skills.zip)，解压到工具读取 Skills 的目录；或者直接 clone，之后用 `git pull` 更新：
 
 ```shell
-git clone https://github.com/shirumesu/gei.git <skills-dir>/Gei
+git clone https://github.com/shirumesu/sumistack.git <skills-dir>/sumistack
 ```
 
 这种方式只有 Skills，不包含 Hooks、memo 工具和 `memo` 命令，所以没有记忆。
@@ -105,10 +105,10 @@ Hooks 不往上下文里放任何条目，只做下面这些：
 
 ### 记忆
 
-记忆是一张短条目表。每条有 1 到 6 个键、什么情况下想起（`when`）、要做什么（`do`，最多 300 字符）和来源（`why`）。工作库是本机的 SQLite 文件 `~/.agents/gei-state/memo.db`；`~/.agents/geispec` 是一个 git 仓库（建议克隆你自己的私有仓库），负责把条目带到别的机器，不需要在项目里加任何文件：
+记忆是一张短条目表。每条有 1 到 6 个键、什么情况下想起（`when`）、要做什么（`do`，最多 300 字符）和来源（`why`）。工作库是本机的 SQLite 文件 `~/.agents/sumistack-state/memo.db`；`~/.agents/sumistack-memory` 是一个 git 仓库（建议克隆你自己的私有仓库），负责把条目带到别的机器，不需要在项目里加任何文件：
 
 ```text
-~/.agents/geispec/
+~/.agents/sumistack-memory/
   AGENTS.md                           你的长期指令，由 Claude Code 和 Codex 自己加载
   projects/<project>/entries.jsonl    一个项目的条目快照，一行一条
   projects/<project>/signals.tsv      条目强弱的快照
@@ -122,15 +122,15 @@ Agent 只通过 memo 工具读写，不会自己去翻记忆库文件。条目�
 
 同步时两台机器的条目由 `memo` 逐条合并（同一条取后改的），不会出现需要你手工解决的冲突；`docs/` 和 `AGENTS.md` 仍是普通文件，照常走 git。
 
-`AGENTS.md` 只有一份：`~/.claude/CLAUDE.md` 只留一行 `@~/.agents/geispec/AGENTS.md`，`~/.codex/AGENTS.md` 链接到同一个文件。
+`AGENTS.md` 只有一份：`~/.claude/CLAUDE.md` 只留一行 `@~/.agents/sumistack-memory/AGENTS.md`，`~/.codex/AGENTS.md` 链接到同一个文件。
 
 每台机器装好插件后在终端运行一次（需要 Node.js 22.13 以上；会逐项显示要改什么，确认后才改）。Codex 的 memo 工具也由这一步注册到 `~/.codex/config.toml`：
 
 ```shell
-node <gei>/bin/gei.mjs memo setup <你的私有仓库地址>
+node <sumistack>/bin/sumistack.mjs memo setup <你的私有仓库地址>
 ```
 
-终端里的 `memo` 命令包含全部工具，另有 `memo pin`、`memo restore`、`memo review`（列出从未用过的、疑似重复的、反复查不到的词）、`memo log`（某次会话送达和引用了哪些条目）、`memo sync`。手动整理用 `/gei:memo tidy`。详见[使用说明](docs/spec.md)。
+终端里的 `memo` 命令包含全部工具，另有 `memo pin`、`memo restore`、`memo review`（列出从未用过的、疑似重复的、反复查不到的词）、`memo log`（某次会话送达和引用了哪些条目）、`memo sync`。手动整理用 `/sumistack:memo tidy`。详见[使用说明](docs/spec.md)。
 
 <br>
 

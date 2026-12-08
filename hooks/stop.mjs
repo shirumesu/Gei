@@ -20,12 +20,12 @@ await hook("Stop", async (input, warnings) => {
       if (!transcript) throw new Error("the hook input has no transcript_path.");
       const { archive } = await import("../skills/memo/scripts/archive.mjs");
       archive({ session, project: (await sessionProject(session, input.cwd)).projectId, transcript });
-    } catch (error) { warnings.push(`Gei memo could not archive this session: ${error.message}`); }
+    } catch (error) { warnings.push(`Sumistack memo could not archive this session: ${error.message}`); }
   }
   if (storeKind() !== "git") return {};
   const { sync, syncDue } = await import("../skills/memo/scripts/sync.mjs");
   if (!syncDue()) return {};
   try { sync(); }
-  catch (error) { warnings.push(`Gei memo sync failed at the end of this turn; the changes stay local until the next sync. ${error.message}`); }
+  catch (error) { warnings.push(`Sumistack memo sync failed at the end of this turn; the changes stay local until the next sync. ${error.message}`); }
   return {};
 });

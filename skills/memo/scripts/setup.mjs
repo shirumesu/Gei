@@ -1,4 +1,4 @@
-// `gei memo setup [<repository-url>] [--yes]`: put this machine's memory store and the
+// `sumistack memo setup [<repository-url>] [--yes]`: put this machine's memory store and the
 // configuration around it in place. Every change is shown first and applied only when confirmed.
 import fs from "node:fs";
 import os from "node:os";
@@ -9,14 +9,14 @@ import { configBlock, configFile, currentBlock, LAUNCHER, launcherFile, pointerF
 import { git, stateDir, storeDir, storeKind } from "./store.mjs";
 
 const home = os.homedir();
-const IMPORT_LINE = "@~/.agents/geispec/AGENTS.md";
+const IMPORT_LINE = "@~/.agents/sumistack-memory/AGENTS.md";
 const read = file => fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
 
 function storeStep(url) {
   const dir = storeDir();
   const kind = storeKind(dir);
   if (kind === "plain") {
-    throw new Error(`${dir} exists but is not a git repository. Move it aside (for example into ~/.agents/geispec-backups/) and run setup again; nothing was changed.`);
+    throw new Error(`${dir} exists but is not a git repository. Move it aside (for example into ~/.agents/sumistack-memory-backups/) and run setup again; nothing was changed.`);
   }
   if (kind === "git") {
     const remotes = git(["remote"], { cwd: dir }).split("\n");
@@ -99,30 +99,23 @@ function codexMcpStep() {
 }
 
 // Claude Code calls the memo tools and runs `memo` without asking, and may read long documents
-// under <scope>/docs/; it gets no other access to the store (v0.16 granted Read and Edit on all
-// of it, which is removed).
+// under <scope>/docs/; it gets no other access to the store.
 // Auto memory stays off so memory is not split in two.
 function settingsStep() {
   const file = path.join(home, ".claude", "settings.json");
   const settings = read(file) === null ? {} : JSON.parse(read(file));
   const permissions = settings.permissions || {};
-  const dirs = permissions.additionalDirectories || [];
   const allow = permissions.allow || [];
-  const rules = ["mcp__plugin_gei_memo__*", "Bash(memo *)", "Read(~/.agents/geispec/**/docs/**)"];
-  const stale = ["Read(~/.agents/geispec/**)", "Edit(~/.agents/geispec/**)"].filter(rule => allow.includes(rule));
+  const rules = ["mcp__plugin_sumistack_memo__*", "Bash(memo *)", "Read(~/.agents/sumistack-memory/**/docs/**)"];
   const changes = [
     ...rules.filter(rule => !allow.includes(rule)).map(rule => `permissions.allow += ${rule}`),
-    ...stale.map(rule => `permissions.allow -= ${rule}`),
-    ...(dirs.includes(storeDir()) ? [`permissions.additionalDirectories -= ${storeDir()}`] : []),
     ...(settings.autoMemoryEnabled === false ? [] : ["autoMemoryEnabled = false (move any notes from ~/.claude/projects/*/memory/ into memo first)"]),
   ];
   if (!changes.length) return null;
   return {
     title: `Update ${file}: ${changes.join("; ")}`,
     apply: () => {
-      const next = { ...permissions, allow: [...new Set([...allow.filter(rule => !stale.includes(rule)), ...rules])] };
-      if (permissions.additionalDirectories) next.additionalDirectories = dirs.filter(dir => dir !== storeDir());
-      settings.permissions = next;
+      settings.permissions = { ...permissions, allow: [...new Set([...allow, ...rules])] };
       settings.autoMemoryEnabled = false;
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, `${JSON.stringify(settings, null, 2)}\n`);
@@ -130,7 +123,7 @@ function settingsStep() {
   };
 }
 
-// memo writes the database under gei-state and long documents go into the store.
+// memo writes the database under sumistack-state and long documents go into the store.
 function codexSandboxNote() {
   const config = read(path.join(home, ".codex", "config.toml"));
   if (config === null || !/^\s*sandbox_mode\s*=\s*"workspace-write"/mu.test(config) || (config.includes(storeDir()) && config.includes(stateDir()))) return null;

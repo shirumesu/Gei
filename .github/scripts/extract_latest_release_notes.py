@@ -180,7 +180,7 @@ def write_github_output(name: str, value: str) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Prepare Gei tag release notes.")
+    parser = argparse.ArgumentParser(description="Prepare Sumistack tag release notes.")
     parser.add_argument("changelog", help="Path to CHANGELOG.md.")
     parser.add_argument("output", help="Path to the GitHub Release notes file.")
     parser.add_argument("--tag", required=True, help="Release tag, for example v1.2.3.")

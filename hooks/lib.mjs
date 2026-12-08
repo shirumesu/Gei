@@ -36,7 +36,7 @@ export async function hook(event, run) {
     const input = JSON.parse(fs.readFileSync(0, "utf8"));
     Object.assign(output, await run(input, warnings));
   } catch (error) {
-    warnings.push(`Gei memo ${event} hook failed. ${error.stack || error.message}`);
+    warnings.push(`Sumistack memo ${event} hook failed. ${error.stack || error.message}`);
   }
   if (warnings.length) output.systemMessage = warnings.join("\n").slice(0, 1500);
   if (Object.keys(output).length) process.stdout.write(`${JSON.stringify(output)}\n`);

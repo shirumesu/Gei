@@ -63,10 +63,10 @@ jobs:
             RELEASE_TAG="${{ inputs.tag }}"
           fi
           if [ -s release-notes.md ]; then
-            gh release create "${RELEASE_TAG}" dist/Gei-skills.zip dist/Gei-codex-plugin.zip \
+            gh release create "${RELEASE_TAG}" dist/sumistack-skills.zip dist/sumistack-codex-plugin.zip \
               --generate-notes \
               --notes "$(cat release-notes.md)"
           else
-            gh release create "${RELEASE_TAG}" dist/Gei-skills.zip dist/Gei-codex-plugin.zip \
+            gh release create "${RELEASE_TAG}" dist/sumistack-skills.zip dist/sumistack-codex-plugin.zip \
               --generate-notes
           fi

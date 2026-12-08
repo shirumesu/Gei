@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "statusMessage": "Syncing Gei memory",
+            "statusMessage": "Syncing Sumistack memory",
             "timeout": 60,
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/session_start.mjs\""
           }

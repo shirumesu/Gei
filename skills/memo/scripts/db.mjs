@@ -1,4 +1,4 @@
-// The working database, ~/.agents/gei-state/memo.db. The only module that touches node:sqlite.
+// The working database, ~/.agents/sumistack-state/memo.db. The only module that touches node:sqlite.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";

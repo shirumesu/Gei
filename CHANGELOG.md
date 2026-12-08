@@ -1,5 +1,35 @@
 # Changelog
 
+## v0.19.0 - 2026-12-08
+
+> [!IMPORTANT]
+> Gei 改名为 Sumistack（墨）。插件、市场、命令前缀、MCP 工具名和数据目录都换成了新名字，旧安装不会自动迁移，每台机器要按下面的步骤手动迁移一次。
+
+### 改名
+
+- 仓库改为 `shirumesu/sumistack`，旧地址由 GitHub 自动跳转。
+- 插件和市场都叫 `sumistack`：命令是 `/sumistack:memo` 这样的形式；memo 工具在 Claude Code 里是 `mcp__plugin_sumistack_memo__*`，在 Codex 里是 `mcp__sumistack_memo__*`。
+- 终端命令 `gei memo` 改为 `sumistack memo`（`bin/sumistack.mjs`），`memo` 不变。
+- 数据目录：`~/.agents/geispec` 改为 `~/.agents/sumistack-memory`，`~/.agents/gei-state` 改为 `~/.agents/sumistack-state`。
+- 发布包改为 `sumistack-skills.zip` 和 `sumistack-codex-plugin.zip`，记忆网页的 Worker 改名为 `sumistack-memo`。
+- `memo setup` 不再清理 v0.16 留下的整库读写权限：那些规则写的是旧路径，换名后不会再出现。
+
+### 迁移
+
+每台机器做一次，先关掉所有 Claude Code 和 Codex 会话：
+
+1. 换插件。
+   - Claude Code：`claude plugin uninstall gei@gei`、`claude plugin marketplace remove gei`、`claude plugin marketplace add shirumesu/sumistack`、`claude plugin install sumistack@sumistack`。
+   - Codex：在插件管理里移除 `gei` 和它的市场，再运行 `codex plugin marketplace add https://github.com/shirumesu/sumistack.git`，启用 `sumistack`，并重新信任它的 Hooks。
+2. 移动数据目录：`mv ~/.agents/geispec ~/.agents/sumistack-memory`，`mv ~/.agents/gei-state ~/.agents/sumistack-state`。
+3. 清掉旧名字：
+   - 删除 `~/.claude/CLAUDE.md`，它只有一行指向旧路径的导入。
+   - 删除 `~/.claude/settings.json` 里含 `geispec` 和 `gei_memo` 的权限规则和附加目录。
+   - 删除 `~/.codex/config.toml` 里的 `[mcp_servers.gei_memo]` 表。
+4. 在终端运行一次 `node <插件目录>/bin/sumistack.mjs memo setup`。Claude Code 的插件目录在 `~/.claude/plugins/cache/sumistack/sumistack/<版本>/`。它会重新写导入行、`~/.codex/AGENTS.md` 链接、Codex 的 MCP 注册和权限规则。
+5. memo 按项目文件夹名区分记忆。本仓库自己的项目记忆已经从 `gei` 改到 `sumistack` 名下，会随记忆库同步过来，所以本地仓库的文件夹也要改名为 `sumistack`，否则对不上。
+6. 记忆网页：在 `ui/` 目录运行 `npx wrangler deploy`，会新建一个名为 `sumistack-memo` 的 Worker，网址也随之改变。按 v0.18.1 迁移的第 3、4 步给它开启 Access、写入四项设置，然后在 Cloudflare 控制台删掉旧的 `gei-memo`。
+
 ## v0.18.1 - 2026-12-08
 
 > [!IMPORTANT]

@@ -1,12 +1,12 @@
 # Memory storage and sync
 
-Gei's memory is a table of short entries. The working copy is a SQLite database on each machine; a git clone of a private repository you own carries the entries between machines. Agents read and write through the plugin's local memo MCP server, whose tools show each call and its result in the conversation, and never open the store's files. The `memo` command in a terminal does the same and the maintenance on top. Nothing runs outside your machine but the git remote.
+Sumistack's memory is a table of short entries. The working copy is a SQLite database on each machine; a git clone of a private repository you own carries the entries between machines. Agents read and write through the plugin's local memo MCP server, whose tools show each call and its result in the conversation, and never open the store's files. The `memo` command in a terminal does the same and the maintenance on top. Nothing runs outside your machine but the git remote.
 
 ## Layout
 
 ```text
-~/.agents/gei-state/memo.db              this machine's database: every entry, its strength, its history
-~/.agents/geispec/                       git clone of your private memory repository
+~/.agents/sumistack-state/memo.db        this machine's database: every entry, its strength, its history
+~/.agents/sumistack-memory/              git clone of your private memory repository
   projects/<project>/entries.jsonl       snapshot of a project's entries, one line each, sorted by id
   projects/<project>/signals.tsv         snapshot of their strength
   projects/<project>/docs/               long documents, plain Markdown
@@ -17,7 +17,7 @@ Gei's memory is a table of short entries. The working copy is a SQLite database 
 
 The database is the source. The snapshot files are generated from it on every sync, so the same database always produces the same text and the repository's history shows every change to an entry. Do not edit them by hand: the next sync overwrites them.
 
-`AGENTS.md` is the one copy of your instructions: `~/.claude/CLAUDE.md` holds the single line `@~/.agents/geispec/AGENTS.md`, and `~/.codex/AGENTS.md` is a symbolic link to the file (a copy on Windows, refreshed on every sync).
+`AGENTS.md` is the one copy of your instructions: `~/.claude/CLAUDE.md` holds the single line `@~/.agents/sumistack-memory/AGENTS.md`, and `~/.codex/AGENTS.md` is a symbolic link to the file (a copy on Windows, refreshed on every sync).
 
 ## An entry
 
@@ -38,18 +38,18 @@ Anything longer than an entry is a Markdown file under `docs/` with one entry po
 Run once per machine, in a terminal. It needs Node.js 22.13 or newer.
 
 ```shell
-node <gei>/bin/gei.mjs memo setup <private-repository-url>
+node <sumistack>/bin/sumistack.mjs memo setup <private-repository-url>
 ```
 
 It shows each change and asks before applying it (`--yes` applies all):
 
-1. Clone the repository into `~/.agents/geispec`, or create a local repository when no URL is given. An existing folder without git is left alone and setup stops; move it aside first.
+1. Clone the repository into `~/.agents/sumistack-memory`, or create a local repository when no URL is given. An existing folder without git is left alone and setup stops; move it aside first.
 2. Replace `~/.claude/CLAUDE.md` with the import line. If the store has no `AGENTS.md` yet, the current content moves into it; if both have different content, setup stops so you can merge them.
 3. Link `~/.codex/AGENTS.md` to the store's `AGENTS.md`, stopping if it has instructions of its own.
-4. Register the memo MCP server with Codex: write a launcher at `~/.agents/gei-state/codex-mcp.mjs` and add `[mcp_servers.gei_memo]` running it to `~/.codex/config.toml`. A Codex plugin cannot point its own MCP config at a file inside the plugin, so the launcher loads the server from the plugin directory named in `~/.agents/gei-state/codex-plugin-root`, which every Codex session start updates. After a plugin update the first session may still start the old server, or report that it is gone; the next session uses the new one.
-5. Update `~/.claude/settings.json`: allow `mcp__plugin_gei_memo__*` and `Bash(memo *)` so the tools and the command run without a prompt, allow reading the store's `docs/` directories, remove the whole-store Read and Edit rules an earlier version added, and set `autoMemoryEnabled: false` so Claude Code's own memory does not split notes off into a store other agents cannot see.
+4. Register the memo MCP server with Codex: write a launcher at `~/.agents/sumistack-state/codex-mcp.mjs` and add `[mcp_servers.sumistack_memo]` running it to `~/.codex/config.toml`. A Codex plugin cannot point its own MCP config at a file inside the plugin, so the launcher loads the server from the plugin directory named in `~/.agents/sumistack-state/codex-plugin-root`, which every Codex session start updates. After a plugin update the first session may still start the old server, or report that it is gone; the next session uses the new one.
+5. Update `~/.claude/settings.json`: allow `mcp__plugin_sumistack_memo__*` and `Bash(memo *)` so the tools and the command run without a prompt, allow reading the store's `docs/` directories, and set `autoMemoryEnabled: false` so Claude Code's own memory does not split notes off into a store other agents cannot see.
 
-For Codex in `workspace-write` mode, setup prints the `writable_roots` entries to add to `~/.codex/config.toml` (the store and `~/.agents/gei-state`). It finally checks that the remote answers without a prompt; the hooks use your normal git credentials.
+For Codex in `workspace-write` mode, setup prints the `writable_roots` entries to add to `~/.codex/config.toml` (the store and `~/.agents/sumistack-state`). It finally checks that the remote answers without a prompt; the hooks use your normal git credentials.
 
 ## What a session receives
 
@@ -90,11 +90,11 @@ Session start always syncs. The end of a turn syncs when entries or hand-edited 
 
 ## Project names
 
-The project name is the main repository root's directory name for Git repositories and linked worktrees, the common Git directory's name for separate metadata or bare repositories, and the directory name otherwise, normalized to lowercase with hyphens. Equal names share memory across machines and clones. When a workspace's own name has no memory, the nearest parent directory below home whose name has some owns it; `~/.agents/gei-state/roots.json` records project roots so that match does not take a same-named project elsewhere.
+The project name is the main repository root's directory name for Git repositories and linked worktrees, the common Git directory's name for separate metadata or bare repositories, and the directory name otherwise, normalized to lowercase with hyphens. Equal names share memory across machines and clones. When a workspace's own name has no memory, the nearest parent directory below home whose name has some owns it; `~/.agents/sumistack-state/roots.json` records project roots so that match does not take a same-named project elsewhere.
 
 ## Commands
 
-Every tool is also a command, for you in a terminal: `memo <command>` in Claude Code, where the plugin's `bin/` is on PATH; `node <gei>/bin/memo <command>` elsewhere. `gei memo <command>` is the same set.
+Every tool is also a command, for you in a terminal: `memo <command>` in Claude Code, where the plugin's `bin/` is on PATH; `node <sumistack>/bin/memo <command>` elsewhere. `sumistack memo <command>` is the same set.
 
 | Command | Effect |
 | --- | --- |
@@ -111,6 +111,6 @@ Every tool is also a command, for you in a terminal: `memo <command>` in Claude 
 
 ## When memory misleads
 
-`memo log --session <id>` shows which entries a session was given and which it cited. `memo show <id>` gives an entry's source and history. Fix the entry with `memo put --replace <id>`, mark it with `memo wrong <id>`, or remove it with `memo del <id>` (or ask the agent to, with the tools); `/gei:memo tidy` walks through `memo review` with you.
+`memo log --session <id>` shows which entries a session was given and which it cited. `memo show <id>` gives an entry's source and history. Fix the entry with `memo put --replace <id>`, mark it with `memo wrong <id>`, or remove it with `memo del <id>` (or ask the agent to, with the tools); `/sumistack:memo tidy` walks through `memo review` with you.
 
 See [installation](install.md).

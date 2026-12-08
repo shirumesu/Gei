@@ -1,15 +1,15 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
-  "name": "gei",
-  "displayName": "Gei",
-  "version": "0.18.1",
+  "name": "sumistack",
+  "displayName": "Sumistack",
+  "version": "0.19.0",
   "description": "Memory as a table of short entries kept outside the repo, looked up and written through MCP tools and shared across machines and agents through git, pre-commitment evaluation of proposals and designs, root-cause debugging, and request-fidelity review.",
   "author": {
     "name": "shirumesu",
     "url": "https://github.com/shirumesu"
   },
-  "homepage": "https://github.com/shirumesu/gei",
-  "repository": "https://github.com/shirumesu/gei",
+  "homepage": "https://github.com/shirumesu/sumistack",
+  "repository": "https://github.com/shirumesu/sumistack",
   "license": "MIT",
   "keywords": [
     "agent",
@@ -21,7 +21,7 @@
   "skills": "./skills/",
   "mcpServers": "./codex.mcp.json",
   "interface": {
-    "displayName": "Gei",
+    "displayName": "Sumistack",
     "shortDescription": "Project knowledge, proposal evaluation, debugging, and request review for coding agents.",
     "longDescription": "Memory as a table of short entries kept outside the repo, looked up and written through MCP tools and shared across machines and agents through git, pre-commitment evaluation of proposals and designs, root-cause debugging, and request-fidelity review.",
     "developerName": "shirumesu",
@@ -31,7 +31,7 @@
       "Write",
       "Interactive"
     ],
-    "websiteURL": "https://github.com/shirumesu/gei",
+    "websiteURL": "https://github.com/shirumesu/sumistack",
     "privacyPolicyURL": "https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement",
     "termsOfServiceURL": "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
     "defaultPrompt": [

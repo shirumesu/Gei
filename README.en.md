@@ -1,21 +1,21 @@
 <div align="center">
 
-<img src="assets/icon.png" alt="Gei" width="160">
+<img src="assets/icon.png" alt="Sumistack" width="160">
 
-<h3>Gei ~ 芸</h3>
+<h3>Sumistack ~ 墨</h3>
 
 <p><sub>Small Skills for Codex and Claude Code, plus a knowledge store that lives outside the project</sub></p>
 
 <p>
-  <a href="https://github.com/shirumesu/Gei/releases"><img alt="Version" src="https://img.shields.io/github/v/release/shirumesu/Gei?label=Version&color=22B388"></a>
+  <a href="https://github.com/shirumesu/sumistack/releases"><img alt="Version" src="https://img.shields.io/github/v/release/shirumesu/sumistack?label=Version&color=22B388"></a>
   <img alt="Host" src="https://img.shields.io/badge/Host-Codex%20%7C%20Claude%20Code-0F5C46">
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/shirumesu/Gei?label=License&color=0F5C46"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/shirumesu/sumistack?label=License&color=0F5C46"></a>
 </p>
 
 <h4>
   <a href="#installation">Installation</a> &nbsp;｜&nbsp;
   <a href="#components">Components</a> &nbsp;｜&nbsp;
-  <a href="https://github.com/shirumesu/Gei/issues">Report an issue</a>
+  <a href="https://github.com/shirumesu/sumistack/issues">Report an issue</a>
 </h4>
 
 English | [简体中文](README.md)
@@ -29,7 +29,7 @@ English | [简体中文](README.md)
 Send this to your agent:
 
 ```text
-Fetch and follow instructions from https://raw.githubusercontent.com/shirumesu/gei/refs/heads/main/docs/install.md
+Fetch and follow instructions from https://raw.githubusercontent.com/shirumesu/sumistack/refs/heads/main/docs/install.md
 ```
 
 ### Free install
@@ -38,10 +38,10 @@ Fetch and follow instructions from https://raw.githubusercontent.com/shirumesu/g
 <summary><b>Codex</b></summary>
 
 ```shell
-codex plugin marketplace add https://github.com/shirumesu/gei.git
+codex plugin marketplace add https://github.com/shirumesu/sumistack.git
 ```
 
-Then enable `gei` in Codex's plugin manager. Restart, and it takes effect in a new session.
+Then enable `sumistack` in Codex's plugin manager. Restart, and it takes effect in a new session.
 
 </details>
 
@@ -49,8 +49,8 @@ Then enable `gei` in Codex's plugin manager. Restart, and it takes effect in a n
 <summary><b>Claude Code</b></summary>
 
 ```shell
-/plugin marketplace add shirumesu/gei
-/plugin install gei@gei
+/plugin marketplace add shirumesu/sumistack
+/plugin install sumistack@sumistack
 ```
 
 </details>
@@ -58,10 +58,10 @@ Then enable `gei` in Codex's plugin manager. Restart, and it takes effect in a n
 <details>
 <summary><b>Other tools that support Skills</b></summary>
 
-Download [Gei-skills.zip](https://github.com/shirumesu/gei/releases/latest/download/Gei-skills.zip) and unzip it into the directory the tool reads Skills from, or clone it and update later with `git pull`:
+Download [sumistack-skills.zip](https://github.com/shirumesu/sumistack/releases/latest/download/sumistack-skills.zip) and unzip it into the directory the tool reads Skills from, or clone it and update later with `git pull`:
 
 ```shell
-git clone https://github.com/shirumesu/gei.git <skills-dir>/Gei
+git clone https://github.com/shirumesu/sumistack.git <skills-dir>/sumistack
 ```
 
 This gives you only the Skills, not the Hooks, the memo tools or the `memo` command, so there is no memory.
@@ -105,10 +105,10 @@ The Hooks put no entries into the context. They only do this:
 
 ### Memory
 
-Memory is a table of short entries. Each has 1 to 6 keys, the situation it applies to (`when`), what to do (`do`, at most 300 characters) and its source (`why`). The working copy is a SQLite file on this machine, `~/.agents/gei-state/memo.db`; `~/.agents/geispec` is a git repository, ideally a clone of your own private one, that carries the entries to your other machines. Nothing is added to the project:
+Memory is a table of short entries. Each has 1 to 6 keys, the situation it applies to (`when`), what to do (`do`, at most 300 characters) and its source (`why`). The working copy is a SQLite file on this machine, `~/.agents/sumistack-state/memo.db`; `~/.agents/sumistack-memory` is a git repository, ideally a clone of your own private one, that carries the entries to your other machines. Nothing is added to the project:
 
 ```text
-~/.agents/geispec/
+~/.agents/sumistack-memory/
   AGENTS.md                           your standing instructions, loaded by Claude Code and Codex themselves
   projects/<project>/entries.jsonl    snapshot of one project's entries, one line each
   projects/<project>/signals.tsv      snapshot of their strength
@@ -122,15 +122,15 @@ Strength does not use the calendar. An agent that acts on an entry cites it as `
 
 On sync, `memo` merges two machines' entries one by one (the later change to an entry wins), so there is no conflict for you to resolve; `docs/` and `AGENTS.md` are ordinary files and go through git as usual.
 
-There is one `AGENTS.md`: `~/.claude/CLAUDE.md` keeps the single line `@~/.agents/geispec/AGENTS.md`, and `~/.codex/AGENTS.md` links to the same file.
+There is one `AGENTS.md`: `~/.claude/CLAUDE.md` keeps the single line `@~/.agents/sumistack-memory/AGENTS.md`, and `~/.codex/AGENTS.md` links to the same file.
 
 After installing the plugin, run this once per machine in a terminal (it needs Node.js 22.13 or newer, shows each change and asks first). It is also what registers the memo tools with Codex, in `~/.codex/config.toml`:
 
 ```shell
-node <gei>/bin/gei.mjs memo setup <your-private-repository-url>
+node <sumistack>/bin/sumistack.mjs memo setup <your-private-repository-url>
 ```
 
-The `memo` command in a terminal has every tool plus `memo pin`, `memo restore`, `memo review` (entries never used, possible duplicates, searches that keep finding nothing), `memo log` (what a session was given and cited) and `memo sync`; `/gei:memo tidy` is the manual cleanup. See the [usage guide](docs/spec.md).
+The `memo` command in a terminal has every tool plus `memo pin`, `memo restore`, `memo review` (entries never used, possible duplicates, searches that keep finding nothing), `memo log` (what a session was given and cited) and `memo sync`; `/sumistack:memo tidy` is the manual cleanup. See the [usage guide](docs/spec.md).
 
 <br>
 

@@ -1,10 +1,10 @@
-# Install Gei
+# Install Sumistack
 
-This document is for the AI agent that performs the installation. Install only Gei, verify the selected install path, and report the result.
+This document is for the AI agent that performs the installation. Install only Sumistack, verify the selected install path, and report the result.
 
 Plugin Hooks, the memo MCP server and the `memo` command require Node.js 22.13 or newer (they use the built-in `node:sqlite`) and `git` on the host's PATH. Check `node --version` and `git --version` for plugin methods; report missing prerequisites rather than claiming Hooks are operational from file presence alone. No npm install or hosted service is needed. Skills-only methods have no Hooks, no memo tools and no `memo` command, so they have no memory.
 
-Memory lives outside every project: entries in a local SQLite database under `~/.agents/gei-state`, synced through `~/.agents/geispec`, a git clone of a repository the user owns (see [memory storage](spec.md)). Creating or cloning it and pointing `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and `~/.claude/settings.json` at it is `gei memo setup`, a separate step the user runs and confirms; it is not part of installation. Do not migrate unrelated projects as part of an installation.
+Memory lives outside every project: entries in a local SQLite database under `~/.agents/sumistack-state`, synced through `~/.agents/sumistack-memory`, a git clone of a repository the user owns (see [memory storage](spec.md)). Creating or cloning it and pointing `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and `~/.claude/settings.json` at it is `sumistack memo setup`, a separate step the user runs and confirms; it is not part of installation. Do not migrate unrelated projects as part of an installation.
 
 ## Boundaries
 
@@ -38,31 +38,31 @@ memo
 
 Use this for Codex or Codex CLI when `codex plugin marketplace` is available.
 
-1. Add the Gei plugin source:
+1. Add the Sumistack plugin source:
 
 ```shell
-codex plugin marketplace add https://github.com/shirumesu/gei.git
+codex plugin marketplace add https://github.com/shirumesu/sumistack.git
 ```
 
 For local development, add the source checkout instead:
 
 ```shell
-codex plugin marketplace add /absolute/path/to/gei
+codex plugin marketplace add /absolute/path/to/sumistack
 ```
 
 Codex and Claude Code share `.claude-plugin/marketplace.json` and `.claude-plugin/plugin.json`; the marketplace entry's `source: "./"` loads the plugin from the marketplace root. A local source includes working-tree edits; a Git source uses the fetched repository snapshot.
 
-2. Install and enable `gei` through the Codex plugin mechanism available in the current host.
+2. Install and enable `sumistack` through the Codex plugin mechanism available in the current host.
 
-Local plugins are copied into `~/.codex/plugins/cache/gei/gei/local/`. After editing the source checkout, restart the desktop app and test in a new task so the local installation picks up the changes. Local iteration does not require a version bump or Git push. See the [official local installation workflow](https://developers.openai.com/plugins/build/plugins#install-a-local-plugin-manually).
+Local plugins are copied into `~/.codex/plugins/cache/sumistack/sumistack/local/`. After editing the source checkout, restart the desktop app and test in a new task so the local installation picks up the changes. Local iteration does not require a version bump or Git push. See the [official local installation workflow](https://developers.openai.com/plugins/build/plugins#install-a-local-plugin-manually).
 
 3. Verify the installed plugin exposes:
 
 ```text
-gei
+sumistack
   .claude-plugin/plugin.json
   codex.mcp.json
-  bin/gei.mjs
+  bin/sumistack.mjs
   bin/memo
   skills/consider/SKILL.md
   skills/deslop/SKILL.md
@@ -78,23 +78,23 @@ gei
   hooks/stop.mjs
 ```
 
-Run `node <plugin>/bin/memo --help` and confirm it prints the command list (brief, find, keys, put and the rest). Codex gets the memo MCP server (`gei_memo`) only from memory setup below, not from the plugin. Codex asks the user to review and trust plugin Hooks (Review hooks in the composer, or `/hooks` in the CLI); a changed Hook needs trusting again after an update. Termination condition: `gei` is installed and enabled, or plugin source addition succeeded but host enablement requires user interaction that the agent cannot perform.
+Run `node <plugin>/bin/memo --help` and confirm it prints the command list (brief, find, keys, put and the rest). Codex gets the memo MCP server (`sumistack_memo`) only from memory setup below, not from the plugin. Codex asks the user to review and trust plugin Hooks (Review hooks in the composer, or `/hooks` in the CLI); a changed Hook needs trusting again after an update. Termination condition: `sumistack` is installed and enabled, or plugin source addition succeeded but host enablement requires user interaction that the agent cannot perform.
 
 ## Method: Claude Plugin
 
 Use this for Claude Code when plugin marketplace installation is available.
 
-1. Add `https://github.com/shirumesu/gei.git` as a Claude Code plugin marketplace source using the host's plugin command or UI tooling.
+1. Add `https://github.com/shirumesu/sumistack.git` as a Claude Code plugin marketplace source using the host's plugin command or UI tooling.
 
-2. Install and enable the `gei` plugin.
+2. Install and enable the `sumistack` plugin.
 
 3. Verify the installed plugin exposes:
 
 ```text
-Gei
+sumistack
   .claude-plugin/plugin.json
   .mcp.json
-  bin/gei.mjs
+  bin/sumistack.mjs
   bin/memo
   hooks/hooks.json
   hooks/session_start.mjs
@@ -110,7 +110,7 @@ Gei
   skills/memo/scripts/mcp.mjs
 ```
 
-Run `node <plugin>/bin/memo --help` and confirm it prints the command list (brief, find, keys, put and the rest), and confirm the host lists the plugin's `memo` MCP server. Termination condition: `gei` is installed and enabled, or plugin source addition succeeded but host enablement requires user interaction that the agent cannot perform.
+Run `node <plugin>/bin/memo --help` and confirm it prints the command list (brief, find, keys, put and the rest), and confirm the host lists the plugin's `memo` MCP server. Termination condition: `sumistack` is installed and enabled, or plugin source addition succeeded but host enablement requires user interaction that the agent cannot perform.
 
 ## Method: Skills Zip
 
@@ -121,7 +121,7 @@ Use this when the host scans skill directories and plugin installation is unavai
 2. Download the latest skills archive into a temporary directory:
 
 ```shell
-curl -L -o Gei-skills.zip https://github.com/shirumesu/gei/releases/latest/download/Gei-skills.zip
+curl -L -o sumistack-skills.zip https://github.com/shirumesu/sumistack/releases/latest/download/sumistack-skills.zip
 ```
 
 3. Extract it into `<skills-dir>`.
@@ -129,20 +129,20 @@ curl -L -o Gei-skills.zip https://github.com/shirumesu/gei/releases/latest/downl
 Windows PowerShell:
 
 ```powershell
-Expand-Archive -LiteralPath .\Gei-skills.zip -DestinationPath '<skills-dir>'
+Expand-Archive -LiteralPath .\sumistack-skills.zip -DestinationPath '<skills-dir>'
 ```
 
 Unix shell:
 
 ```shell
-unzip Gei-skills.zip -d <skills-dir>
+unzip sumistack-skills.zip -d <skills-dir>
 ```
 
 4. Verify this layout:
 
 ```text
 <skills-dir>/
-  Gei/
+  sumistack/
     consider/SKILL.md
     deslop/SKILL.md
     diagnose/SKILL.md
@@ -164,14 +164,14 @@ Use this when the host scans skill directories and the user wants updates throug
 2. Clone the repository:
 
 ```shell
-git clone https://github.com/shirumesu/gei.git <skills-dir>/Gei
+git clone https://github.com/shirumesu/sumistack.git <skills-dir>/sumistack
 ```
 
 3. Verify this layout:
 
 ```text
 <skills-dir>/
-  Gei/
+  sumistack/
     skills/consider/SKILL.md
     skills/deslop/SKILL.md
     skills/diagnose/SKILL.md
@@ -185,7 +185,7 @@ If the host does not scan nested directories, ask before creating links or copyi
 For updates, run:
 
 ```shell
-git -C <skills-dir>/Gei pull
+git -C <skills-dir>/sumistack pull
 ```
 
 Termination condition: every required skill directory contains `SKILL.md` in a location scanned by the host.
@@ -195,10 +195,10 @@ Termination condition: every required skill directory contains `SKILL.md` in a l
 After a plugin install, tell the user how to set up memory on this machine and let them run it in a terminal, because it changes their configuration and asks before each change:
 
 ```shell
-node <plugin>/bin/gei.mjs memo setup <private-repository-url>
+node <plugin>/bin/sumistack.mjs memo setup <private-repository-url>
 ```
 
-Without a URL it creates a local repository with no remote. Under Codex it also registers the memo MCP server in `~/.codex/config.toml`; until then Codex has no memo tools. Run it yourself only when the user asks, and pass `--yes` only when they want every change applied unseen. It stops, changing nothing, when `~/.agents/geispec` exists without git or when the user's existing instructions would be overwritten.
+Without a URL it creates a local repository with no remote. Under Codex it also registers the memo MCP server in `~/.codex/config.toml`; until then Codex has no memo tools. Run it yourself only when the user asks, and pass `--yes` only when they want every change applied unseen. It stops, changing nothing, when `~/.agents/sumistack-memory` exists without git or when the user's existing instructions would be overwritten.
 
 ## Completion
 

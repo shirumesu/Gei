@@ -1,7 +1,7 @@
-// The one command surface behind `memo <command>` (bin/memo) and `gei memo <command>` (bin/gei.mjs).
+// The one command surface behind `memo <command>` (bin/memo) and `sumistack memo <command>` (bin/sumistack.mjs).
 import { setup } from "./setup.mjs";
 
-const HELP = `Usage: memo <command>   (the same as gei memo <command>)
+const HELP = `Usage: memo <command>   (the same as sumistack memo <command>)
 
   brief                   Pinned entries, "look up when" lines and the common keys.
   find <word> [word...]   Up to 3 entries for these words, from this project and the shared scope.
@@ -22,7 +22,7 @@ const HELP = `Usage: memo <command>   (the same as gei memo <command>)
                           first query found the entry that was used.
   sync                    Sync the store with its remote now.
   setup [<repository-url>] [--yes]
-                          Clone or create ~/.agents/geispec and wire Claude Code and Codex to it.
+                          Clone or create ~/.agents/sumistack-memory and wire Claude Code and Codex to it.
                           Shows each change and asks first; --yes applies them all.`;
 
 // Flags take a value unless listed as switches; --name=value also works.

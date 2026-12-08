@@ -90,7 +90,7 @@ function handle(message) {
   switch (method) {
     case "initialize":
       return reply(id, { protocolVersion: PROTOCOLS.includes(params?.protocolVersion) ? params.protocolVersion : PROTOCOLS[0],
-        capabilities: { tools: {} }, serverInfo: { name: "gei-memo", title: "Gei memo", version: VERSION } });
+        capabilities: { tools: {} }, serverInfo: { name: "sumistack-memo", title: "Sumistack memo", version: VERSION } });
     case "ping": return reply(id, {});
     case "tools/list": return reply(id, { tools: TOOLS.map(({ run, ...tool }) => tool) });
     case "tools/call": {

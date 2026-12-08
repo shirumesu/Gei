@@ -1,4 +1,4 @@
-// The memory store is a directory, normally a git clone, at ~/.agents/geispec. It holds the
+// The memory store is a directory, normally a git clone, at ~/.agents/sumistack-memory. It holds the
 // snapshots of memo.db, long documents under <scope>/docs/, and the user's AGENTS.md.
 // This module holds the paths and the git steps; sync.mjs puts them together.
 import { execFileSync } from "node:child_process";
@@ -6,8 +6,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-export const storeDir = () => path.join(os.homedir(), ".agents", "geispec");
-export const stateDir = () => path.join(os.homedir(), ".agents", "gei-state");
+export const storeDir = () => path.join(os.homedir(), ".agents", "sumistack-memory");
+export const stateDir = () => path.join(os.homedir(), ".agents", "sumistack-state");
 
 // The generated snapshot files, by path relative to the store.
 export const isSnapshot = rel => /^(context|projects\/[^/]+)\/(entries\.jsonl|signals\.tsv)$/u.test(rel.split(path.sep).join("/"));

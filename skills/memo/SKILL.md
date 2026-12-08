@@ -1,11 +1,11 @@
 ---
 name: memo
-description: Save, revise and remove the user's memory entries with the memo tools (a table of short entries outside the repository, shared across machines and agents). Load before writing memory - when the user asks to remember, correct, or forget something, corrects you, states a preference, or warns you, or the work reveals a pitfall that will recur - and land the write before the final reply. Also for /gei:memo tidy, a manual cleanup with `memo review`. Looking entries up (`brief`, `find`) needs no skill.
+description: Save, revise and remove the user's memory entries with the memo tools (a table of short entries outside the repository, shared across machines and agents). Load before writing memory - when the user asks to remember, correct, or forget something, corrects you, states a preference, or warns you, or the work reveals a pitfall that will recur - and land the write before the final reply. Also for /sumistack:memo tidy, a manual cleanup with `memo review`. Looking entries up (`brief`, `find`) needs no skill.
 ---
 
 # Memo
 
-Memory is a table of short entries kept outside the repository. Reads and writes go through the memo MCP tools (`brief`, `find`, `keys`, `show`, `put`, `wrong`, `del`), so the user sees each call and its result; maintenance the user asks for (pin, unpin, restore, move, review, log, sync) goes through the `memo` shell command; where `memo` is not on PATH (Codex), run `node "<this skill's directory>/../../bin/memo"`. Never read or edit the store's files (`~/.agents/geispec`) directly. Most work earns no entry; no write is a normal outcome.
+Memory is a table of short entries kept outside the repository. Reads and writes go through the memo MCP tools (`brief`, `find`, `keys`, `show`, `put`, `wrong`, `del`), so the user sees each call and its result; maintenance the user asks for (pin, unpin, restore, move, review, log, sync) goes through the `memo` shell command; where `memo` is not on PATH (Codex), run `node "<this skill's directory>/../../bin/memo"`. Never read or edit the store's files (`~/.agents/sumistack-memory`) directly. Most work earns no entry; no write is a normal outcome.
 
 ## What Earns An Entry
 
@@ -39,7 +39,7 @@ Follow the current code and what the user says now. Then `wrong` (level 0; a sec
 
 ## Long Documents
 
-Anything longer than an entry (a full procedure, a design note) is a Markdown file under the scope's `docs/` directory in the store: `~/.agents/geispec/projects/<project>/docs/<name>.md`, or `~/.agents/geispec/context/docs/<name>.md` for every project. Write it with your file tools, then save one pointer entry whose `do` starts with that path. Never write memory into the source repository.
+Anything longer than an entry (a full procedure, a design note) is a Markdown file under the scope's `docs/` directory in the store: `~/.agents/sumistack-memory/projects/<project>/docs/<name>.md`, or `~/.agents/sumistack-memory/context/docs/<name>.md` for every project. Write it with your file tools, then save one pointer entry whose `do` starts with that path. Never write memory into the source repository.
 
 ## Citing
 
@@ -51,7 +51,7 @@ When you act on an entry, cite it in the reply as `[m:<id>]`. Cited entries rise
 
 ## Tidy
 
-Run only when the user asks (`/gei:memo tidy`).
+Run only when the user asks (`/sumistack:memo tidy`).
 
 1. Run `memo review`. It lists entries never used, at level 0, deleted after `wrong`, pinned or said by the user but never used, possible duplicates, entries brought back from shadow, and searches that found nothing more than once. `show` gives the full entry and its history.
 2. Propose changes one line each: delete, merge two duplicates into one (`put` with `replace` on one, `del` the other), sharpen keys or `when`, move to the shared scope, unpin, or add an entry for words that keep finding nothing.

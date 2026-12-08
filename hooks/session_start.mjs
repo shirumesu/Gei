@@ -9,12 +9,12 @@ await hook("SessionStart", async (input, warnings) => {
   if (inCodex) (await import("../skills/memo/scripts/codex.mjs")).writePointer(pluginRoot);
   const { refreshCodexCopy, storeKind } = await import("../skills/memo/scripts/store.mjs");
   if (storeKind() === "missing") {
-    warnings.push("Gei memo: ~/.agents/geispec does not exist, so memory is unavailable. Run `gei memo setup` (node <gei>/bin/gei.mjs memo setup).");
+    warnings.push("Sumistack memo: ~/.agents/sumistack-memory does not exist, so memory is unavailable. Run `sumistack memo setup` (node <sumistack>/bin/sumistack.mjs memo setup).");
     return {};
   }
   const { sync } = await import("../skills/memo/scripts/sync.mjs");
   try { sync(); refreshCodexCopy(); }
-  catch (error) { warnings.push(`Gei memo sync failed; this session sees the local copy. ${error.message}`); }
+  catch (error) { warnings.push(`Sumistack memo sync failed; this session sees the local copy. ${error.message}`); }
   const { now, run } = await import("../skills/memo/scripts/db.mjs");
   const { resolveProject } = await import("../skills/memo/scripts/project.mjs");
   const { usage } = await import("../skills/memo/scripts/read.mjs");

@@ -58,7 +58,7 @@ async function verifyAccess(request, { team, aud }) {
 
 async function github(path, { token }, accept = "application/vnd.github+json") {
   const response = await fetch(`https://api.github.com${path}`, {
-    headers: { Authorization: `Bearer ${token}`, Accept: accept, "User-Agent": "gei-memo-page", "X-GitHub-Api-Version": "2022-11-28" },
+    headers: { Authorization: `Bearer ${token}`, Accept: accept, "User-Agent": "sumistack-memo-page", "X-GitHub-Api-Version": "2022-11-28" },
   });
   if (!response.ok) throw new Failure(502, `GitHub answered ${response.status} for ${path}: ${(await response.text()).slice(0, 200)}`);
   return response;

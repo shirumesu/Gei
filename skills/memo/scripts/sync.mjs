@@ -61,7 +61,7 @@ export function syncDue() {
 export function sync() {
   const dir = storeDir();
   const kind = storeKind(dir);
-  if (kind === "missing") throw new Error(`${dir} does not exist. Run \`gei memo setup\`.`);
+  if (kind === "missing") throw new Error(`${dir} does not exist. Run \`sumistack memo setup\`.`);
   if (kind === "plain") return { kind, done: [] };
   if (unfinished(dir)) throw new Error(`${dir} has an unfinished merge or rebase. Finish or abort it there by hand.`);
   const done = [];

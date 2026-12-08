@@ -12,8 +12,8 @@ const entriesText = n => `${n} entr${n === 1 ? "y" : "ies"}`;
 // look up, save and correct is in the tools' descriptions.
 export function usage(project) {
   const count = visible(scopesOf(project)).length;
-  return `# Gei memo · ${project.projectId} · ${entriesText(count)}
-Memory of what the user corrected, prefers or warned about, and pitfalls that recur, kept outside the repository. It reaches you only through the memo tools: call \`brief\` before your first task and \`find\` before each task. Never read or edit the memory store's files (~/.agents/geispec) directly.`;
+  return `# Sumistack memo · ${project.projectId} · ${entriesText(count)}
+Memory of what the user corrected, prefers or warned about, and pitfalls that recur, kept outside the repository. It reaches you only through the memo tools: call \`brief\` before your first task and \`find\` before each task. Never read or edit the memory store's files (~/.agents/sumistack-memory) directly.`;
 }
 
 const keyLine = (keys, total) => `## Keys (${keys.length} of ${total})\n${keys.map(item => `${item.key} (${item.count})`).join(", ")}`;

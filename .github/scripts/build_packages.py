@@ -26,11 +26,11 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=ROOT / "dist")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    with ZipFile(args.output / "Gei-skills.zip", "w", ZIP_DEFLATED) as archive:
-        add_tree(archive, ROOT / "skills", "Gei")
-    with ZipFile(args.output / "Gei-codex-plugin.zip", "w", ZIP_DEFLATED) as archive:
+    with ZipFile(args.output / "sumistack-skills.zip", "w", ZIP_DEFLATED) as archive:
+        add_tree(archive, ROOT / "skills", "sumistack")
+    with ZipFile(args.output / "sumistack-codex-plugin.zip", "w", ZIP_DEFLATED) as archive:
         for entry in PLUGIN_ENTRIES:
-            add_tree(archive, ROOT / entry, f"gei/{entry}")
+            add_tree(archive, ROOT / entry, f"sumistack/{entry}")
     print(f"Built Skills and plugin archives in {args.output}")
 
 
